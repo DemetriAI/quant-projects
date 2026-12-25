@@ -1,0 +1,42 @@
+{
+  "win_chance": 0.55,
+  "kelly_fraction": 0.1,
+  "zero_growth_fraction": 0.1987,
+  "half_kelly_share_of_max_growth": 0.7493,
+  "flips": 1000,
+  "bankrolls_simulated": 10000,
+  "start_1_dollar": {
+    "5%": {
+      "mean_growth": 0.003747,
+      "median_final": 42.63,
+      "chance_of_ending_down": 0.007,
+      "median_max_drawdown": 0.6126
+    },
+    "10%": {
+      "mean_growth": 0.004998,
+      "median_final": 149.7,
+      "chance_of_ending_down": 0.0571,
+      "median_max_drawdown": 0.8945
+    },
+    "20%": {
+      "mean_growth": -0.0001594,
+      "median_final": 0.8713,
+      "chance_of_ending_down": 0.5132,
+      "median_max_drawdown": 0.9993
+    },
+    "30%": {
+      "mean_growth": -0.01624,
+      "median_final": 9.183e-08,
+      "chance_of_ending_down": 0.9579,
+      "median_max_drawdown": 1.0
+    }
+  },
+  "growth_per_flip_if_edge_is_misjudged": {
+    "true_55%_bet_5%": 0.003753,
+    "true_55%_bet_10%": 0.005008,
+    "true_53%_bet_5%": 0.001751,
+    "true_53%_bet_10%": 0.000995,
+    "true_52%_bet_5%": 0.0007501,
+    "true_52%_bet_10%": -0.001012
+  }
+}

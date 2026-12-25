@@ -1,0 +1,21 @@
+{
+  "formula_call": 10.4506,
+  "formula_put": 5.5735,
+  "simulated_call": 10.5589,
+  "standard_error": 0.047,
+  "paths": 100000,
+  "forty_run_average": 10.4433,
+  "forty_run_standard_error": 0.0074,
+  "forty_runs_whose_95_range_holds_the_formula": 40,
+  "spy_first_day": "2005-01-03",
+  "spy_last_day": "2026-12-23",
+  "spy_days": 5528,
+  "spy_vol_whole_period": 0.1894,
+  "spy_21d_vol_min": 0.0342,
+  "spy_21d_vol_median": 0.1291,
+  "spy_21d_vol_max": 0.9367,
+  "spy_days_beyond_5_sd": 21,
+  "expected_beyond_5_sd_if_normal": 0.0032,
+  "same_option_at_min_vol": 4.98,
+  "same_option_at_max_vol": 37.65
+}

@@ -1,0 +1,103 @@
+{
+  "runs": 10000,
+  "leaning_quotes": {
+    "average_profit": 64.81,
+    "profit_sd": 6.49,
+    "final_inventory_sd": 2.92,
+    "losing_runs": 0.0,
+    "fills_per_run": 96.9
+  },
+  "plain_quotes": {
+    "average_profit": 68.31,
+    "profit_sd": 13.48,
+    "final_inventory_sd": 8.36,
+    "losing_runs": 0.0006,
+    "fills_per_run": 91.4
+  },
+  "leaning_with_price_grid_of_0.5": {
+    "average_profit": 60.41,
+    "profit_sd": 7.4,
+    "final_inventory_sd": 2.8,
+    "losing_runs": 0.0,
+    "fills_per_run": 68.5
+  },
+  "leaning_when_each_fill_moves_price_against_you_by": {
+    "0": {
+      "average_profit": 64.81,
+      "profit_sd": 6.49,
+      "final_inventory_sd": 2.92,
+      "losing_runs": 0.0,
+      "fills_per_run": 96.9
+    },
+    "0.1": {
+      "average_profit": 60.6,
+      "profit_sd": 6.29,
+      "final_inventory_sd": 2.92,
+      "losing_runs": 0.0,
+      "fills_per_run": 96.9
+    },
+    "0.2": {
+      "average_profit": 56.4,
+      "profit_sd": 6.18,
+      "final_inventory_sd": 2.92,
+      "losing_runs": 0.0,
+      "fills_per_run": 96.9
+    },
+    "0.3": {
+      "average_profit": 52.19,
+      "profit_sd": 6.13,
+      "final_inventory_sd": 2.92,
+      "losing_runs": 0.0,
+      "fills_per_run": 96.9
+    },
+    "0.4": {
+      "average_profit": 47.98,
+      "profit_sd": 6.17,
+      "final_inventory_sd": 2.92,
+      "losing_runs": 0.0,
+      "fills_per_run": 96.9
+    },
+    "0.5": {
+      "average_profit": 43.77,
+      "profit_sd": 6.29,
+      "final_inventory_sd": 2.92,
+      "losing_runs": 0.0,
+      "fills_per_run": 96.9
+    },
+    "0.6": {
+      "average_profit": 39.56,
+      "profit_sd": 6.47,
+      "final_inventory_sd": 2.92,
+      "losing_runs": 0.0,
+      "fills_per_run": 96.9
+    },
+    "0.7": {
+      "average_profit": 35.35,
+      "profit_sd": 6.73,
+      "final_inventory_sd": 2.92,
+      "losing_runs": 0.0002,
+      "fills_per_run": 96.9
+    },
+    "0.8": {
+      "average_profit": 31.14,
+      "profit_sd": 7.05,
+      "final_inventory_sd": 2.92,
+      "losing_runs": 0.0018,
+      "fills_per_run": 96.9
+    },
+    "0.9": {
+      "average_profit": 26.93,
+      "profit_sd": 7.41,
+      "final_inventory_sd": 2.92,
+      "losing_runs": 0.0051,
+      "fills_per_run": 96.9
+    },
+    "1": {
+      "average_profit": 22.72,
+      "profit_sd": 7.83,
+      "final_inventory_sd": 2.92,
+      "losing_runs": 0.0139,
+      "fills_per_run": 96.9
+    }
+  }
+}
