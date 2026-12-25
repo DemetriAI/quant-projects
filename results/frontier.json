@@ -38,20 +38,36 @@
     "JNJ": 0.347,
     "PG": 0.107
   },
-  "best_mix_with_shorting_if_JPM_guess_is_2_points_higher": {
-    "AAPL": 0.425,
-    "JPM": 0.172,
-    "XOM": -0.026,
-    "JNJ": 0.33,
-    "PG": 0.099
+  "best_mix_if_JPM_guess_moves_one_standard_error": {
+    "lower": {
+      "AAPL": 0.462,
+      "JPM": 0.0,
+      "XOM": 0.045,
+      "JNJ": 0.373,
+      "PG": 0.119
+    },
+    "higher": {
+      "AAPL": 0.375,
+      "JPM": 0.286,
+      "XOM": 0.0,
+      "JNJ": 0.265,
+      "PG": 0.074
+    }
   },
   "out_of_sample_from": "2013-01-07",
   "out_of_sample_sharpe": {
     "optimized_long_only": 0.84,
     "optimized_with_shorting": 0.46,
+    "lowest_risk_ignoring_returns": 0.87,
     "equal_split": 1.02
   },
   "sharpe_assumes_cash_pays": 0,
+  "out_of_sample_sharpe_if_cash_pays_2_percent": {
+    "optimized_long_only": 0.74,
+    "optimized_with_shorting": 0.4,
+    "lowest_risk_ignoring_returns": 0.74,
+    "equal_split": 0.89
+  },
   "equal_split_lead_95_range": {
     "optimized_long_only": [
       -0.15,
@@ -60,16 +76,22 @@
     "optimized_with_shorting": [
       -0.05,
       1.26
+    ],
+    "lowest_risk_ignoring_returns": [
+      -0.07,
+      0.41
     ]
   },
   "out_of_sample_yearly_return": {
     "optimized_long_only": 0.163,
     "optimized_with_shorting": 0.1706,
+    "lowest_risk_ignoring_returns": 0.1303,
     "equal_split": 0.1626
   },
   "out_of_sample_yearly_vol": {
     "optimized_long_only": 0.1935,
     "optimized_with_shorting": 0.3743,
+    "lowest_risk_ignoring_returns": 0.15,
     "equal_split": 0.1594
   },
   "biggest_single_weight_with_shorting": 1.49

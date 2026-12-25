@@ -53,3 +53,7 @@ def test_walk_forward_sees_only_the_past_and_lets_weights_drift():
     assert np.allclose(seen, [R[0:100].mean(0), R[150:250].mean(0)]) and len(out) == 300 and biggest == .5
     # By hand: half in each on day 100, untouched for 150 days.
     assert np.prod(1 + out[:150]) == pytest.approx(.5 * np.prod(1 + R[100:250, 0]) + .5 * np.prod(1 + R[100:250, 1]))
+
+def test_shorting_mix_refuses_to_flip_into_the_worst_one():
+    with pytest.raises(ValueError):
+        tangency(np.array([.02, -.10]), np.diag([.04, .04]), long_only=False)

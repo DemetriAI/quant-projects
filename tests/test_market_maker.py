@@ -30,3 +30,14 @@ def test_reproduces_table_1_of_the_2008_paper():
         r = simulate(runs=10_000, seed=5, lean=lean)
         assert r["pnl"].mean() == pytest.approx(profit, abs=1.5)
         assert r["pnl"].std() == pytest.approx(sd, rel=.1) and r["q"].std() == pytest.approx(q_sd, rel=.1)
+
+def test_reproduces_tables_2_and_3_of_the_2008_paper():
+    # Printed: gamma .01 gives 68.6 (8.7) leaning, 68.8 (12.8) plain. gamma 1 gives 31.4 (5.0) leaning, 44.0 (11.0) plain.
+    for gamma, lean, profit, sd in ((.01, True, 68.6, 8.7), (.01, False, 68.8, 12.8), (1, True, 31.4, 5.0), (1, False, 44.0, 11.0)):
+        r = simulate(runs=5000, seed=6, gamma=gamma, lean=lean)
+        assert r["pnl"].mean() == pytest.approx(profit, abs=1.5) and r["pnl"].std() == pytest.approx(sd, rel=.12)
+
+def test_only_surprise_fills_move_the_price():
+    # Quotes so tight that a fill is certain on both sides: nothing is news, so adverse changes nothing.
+    calm, hit = (simulate(runs=50, seed=7, sigma=0, A=1e6, adverse=a) for a in (0, 1))
+    assert np.allclose(calm["pnl"], hit["pnl"])

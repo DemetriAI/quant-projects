@@ -16,6 +16,22 @@
   "spy_21d_vol_max": 0.9367,
   "spy_days_beyond_5_sd": 21,
   "expected_beyond_5_sd_if_normal": 0.0032,
-  "same_option_at_min_vol": 4.98,
-  "same_option_at_max_vol": 37.65
+  "spy_252d_vol_min": 0.0673,
+  "spy_252d_vol_max": 0.4563,
+  "same_option_at_calmest_year": 5.75,
+  "same_option_at_wildest_year": 20.15,
+  "sell_at_20_vol_hedge_daily_profit_by_true_vol": {
+    "10%": {
+      "average": 3.66,
+      "sd": 1.02
+    },
+    "20%": {
+      "average": 0.0,
+      "sd": 0.41
+    },
+    "30%": {
+      "average": -3.79,
+      "sd": 1.82
+    }
+  }
 }

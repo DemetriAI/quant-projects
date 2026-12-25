@@ -1,10 +1,12 @@
 """How much to bet with a known edge, and what happens when the edge is smaller than you think."""
 import numpy as np
 from scipy.optimize import brentq
+from scipy.stats import binom
 
 
-def kelly_fraction(p, odds=1.0):
-    return max(0.0, p - (1 - p) / odds)
+def kelly_fraction(p):
+    """Even-money bets only."""
+    return max(0.0, 2 * p - 1)
 
 
 def growth_rate(f, p):
@@ -13,7 +15,16 @@ def growth_rate(f, p):
 
 
 def zero_growth_fraction(p):
+    if p <= 0.5:
+        return 0.0
     return brentq(growth_rate, kelly_fraction(p) + 1e-9, 1 - 1e-9, args=(p,))
+
+
+def growth_kept_when_edge_is_estimated(p, past_flips, scale=1.0):
+    """Share of the best possible growth you keep if you guess p from `past_flips` results, then bet `scale` x Kelly on the guess. Exact, not simulated."""
+    wins = np.arange(past_flips + 1)
+    bet = np.clip(scale * (2 * wins / past_flips - 1), 0, .99)   # capped at 99%: an all-wins history would say bet everything
+    return float(binom.pmf(wins, past_flips, p) @ growth_rate(bet, p) / growth_rate(kelly_fraction(p), p))
 
 
 def simulate(f, p, flips=1000, paths=10_000, seed=0):
@@ -33,7 +44,9 @@ def main():
     wrong = {f"true_{q:.0%}_bet_{f:.0%}": float(f"{growth_rate(f, q):.4g}") for q in (.55, .53, .52) for f in (.05, .10)}
     save("kelly", {"win_chance": p, "kelly_fraction": round(kelly_fraction(p), 4), "zero_growth_fraction": round(zero_growth_fraction(p), 4),
                    "half_kelly_share_of_max_growth": round(float(growth_rate(.05, p) / growth_rate(.10, p)), 4),
-                   "flips": 1000, "bankrolls_simulated": 10_000, "start_1_dollar": sims, "growth_per_flip_if_edge_is_misjudged": wrong})
+                   "flips": 1000, "bankrolls_simulated": 10_000, "start_1_dollar": sims, "growth_per_flip_if_edge_is_misjudged": wrong,
+                   "share_of_best_growth_kept_when_edge_is_estimated": {str(n): {"full_kelly": round(growth_kept_when_edge_is_estimated(p, n), 2),
+                       "half_kelly": round(growth_kept_when_edge_is_estimated(p, n, .5), 2)} for n in (50, 100, 200, 400, 1000)}})
     f = np.linspace(0, .3, 301)
     fig, ax = chart("A 55% coin: bet past about 20% and the growth is gone", "Share of bankroll bet each flip", "Long-run growth per flip")
     for q, c in ((.55, BLUE), (.52, ORANGE)):

@@ -1,6 +1,6 @@
 """Pairs trading, walked forward: fit on 252 days, trade the next 126, never look ahead.
 
-Rules were fixed before any result was seen: enter at 2 standard deviations, exit when the gap closes,
+Rules: enter at 2 standard deviations, exit when the gap closes,
 act one day after the signal, force-close at the end of each window, pay 5 basis points on every dollar
 of each entry and exit. Not charged: borrow fees on shorted shares, and the small daily trades that keep the hedge in balance.
 """
@@ -65,7 +65,7 @@ def stats(ret, seed=0, block=21, draws=2000):
     """Yearly return, volatility, Sharpe, and a 95% range for the Sharpe from resampling 21-day blocks."""
     sharpe = lambda x: x.mean(-1) / x.std(-1, ddof=1) * np.sqrt(252)
     rng, n = np.random.default_rng(seed), len(ret); k = n // block
-    boots = [sharpe(ret[(rng.integers(0, n - block, k)[:, None] + np.arange(block)).ravel()]) for _ in range(draws)]
+    boots = [sharpe(ret[(rng.integers(0, n - block + 1, k)[:, None] + np.arange(block)).ravel()]) for _ in range(draws)]
     lo, hi = np.percentile(boots, [2.5, 97.5]); curve = np.concatenate([[0], np.cumsum(ret)])
     return {"yearly_return": round(float(ret.mean() * 252), 4), "yearly_vol": round(float(ret.std(ddof=1) * np.sqrt(252)), 4),
             "sharpe": round(float(sharpe(ret)), 2), "sharpe_95_range": [round(float(lo), 2), round(float(hi), 2)],
@@ -88,6 +88,13 @@ def main():
             out["each_pair_after_costs"] = {"/".join(p): {**stats(r["ret"][FORM:]), "trades": len(r["trades"])} for p, r in zip(PAIRS, runs)}
             w = min(((x, i) for i, r in enumerate(runs) for x in r["trades"]), key=lambda v: v[0]["ret"])
             out["worst_trade"] = {"pair": "/".join(PAIRS[w[1]]), "opened": str(days[w[0]["open"]]), "closed": str(days[w[0]["close"]]), "return": round(w[0]["ret"], 4)}
+    # Checks a specialist asks for: which stock is regressed on which, how much cost the edge can take, and when it worked.
+    swapped = np.mean([walk_forward(px[:, 2 * i + 1], px[:, 2 * i])["ret"][FORM:] for i in range(len(PAIRS))], axis=0)
+    out["after_costs_with_regression_swapped"] = stats(swapped)
+    gross, net = books["before_costs"].mean(), books["after_costs"].mean()
+    out["cost_that_erases_the_profit_basis_points"] = round(float(gross / (gross - net) * COST * 1e4), 1)
+    year = days[FORM:].astype("datetime64[Y]").astype(int) + 1970
+    out["sharpe_by_period"] = {f"{y}-{y + 3}": stats(books["after_costs"][(year >= y) & (year <= y + 3)])["sharpe"] for y in range(2011, 2027, 4)}
     save("pairs", out)
     fig, ax = chart("Five classic pairs, traded without looking ahead", "", "Total profit per $1 set aside")
     ax.axhline(0, color="#c2c2c2", lw=1)

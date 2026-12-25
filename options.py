@@ -12,8 +12,24 @@ def bs_price(S, K, T, r, sigma, kind="call"):
     return float(sign * (S * norm.cdf(sign * d1) - K * math.exp(-r * T) * norm.cdf(sign * d2)))
 
 
+def bs_delta(S, K, T, r, sigma):
+    """Shares to hold against one sold call."""
+    return norm.cdf((np.log(S / K) + (r + sigma**2 / 2) * T) / (sigma * math.sqrt(T)))
+
+
+def hedge_profit(true_vol, S=100, K=100, T=1, r=0.05, sigma=0.2, days=252, paths=10_000, seed=0):
+    """Sell the call priced at `sigma`, hedge once a day as if `sigma` were right, while the stock really moves at `true_vol`."""
+    rng, dt, s = np.random.default_rng(seed), T / days, np.full(paths, float(S))
+    shares = np.full(paths, bs_delta(S, K, T, r, sigma)); cash = bs_price(S, K, T, r, sigma) - shares * s
+    for i in range(1, days + 1):
+        s *= np.exp((r - true_vol**2 / 2) * dt + true_vol * math.sqrt(dt) * rng.standard_normal(paths)); cash *= math.exp(r * dt)
+        if i < days:
+            new = bs_delta(s, K, T - i * dt, r, sigma); cash -= (new - shares) * s; shares = new
+    return math.exp(-r * T) * (cash + shares * s - np.maximum(s - K, 0))   # in today's dollars, like the price
+
+
 def mc_payoffs(S, K, T, r, sigma, kind="call", n=100_000, steps=50, seed=0):
-    """Discounted payoffs of n random daily-style price paths under the same model."""
+    """Discounted payoffs of n random price paths under the same model (50 steps for the picture; this payoff needs only one)."""
     rng, dt, log_s = np.random.default_rng(seed), T / steps, np.full(n, math.log(S))
     for _ in range(steps):
         log_s += (r - sigma**2 / 2) * dt + sigma * math.sqrt(dt) * rng.standard_normal(n)
@@ -45,6 +61,8 @@ def main():
     days, px = load_prices(["SPY"], "2005-01-01")
     ret = np.diff(np.log(px[:, 0]))
     roll = np.lib.stride_tricks.sliding_window_view(ret, 21).std(axis=1, ddof=1) * math.sqrt(252)
+    year = np.lib.stride_tricks.sliding_window_view(ret, 252).std(axis=1, ddof=1) * math.sqrt(252)   # a one-year option needs a one-year window
+    hedged = {f"{v:.0%}": hedge_profit(v, seed=5) for v in (.1, .2, .3)}
     z = np.abs(ret - ret.mean()) / ret.std(ddof=1)
     save("options", {
         "formula_call": round(exact, 4), "formula_put": round(bs_price(**p, kind="put"), 4),
@@ -56,8 +74,10 @@ def main():
         "spy_21d_vol_min": round(float(roll.min()), 4), "spy_21d_vol_median": round(float(np.median(roll)), 4),
         "spy_21d_vol_max": round(float(roll.max()), 4),
         "spy_days_beyond_5_sd": int((z > 5).sum()), "expected_beyond_5_sd_if_normal": round(float(2 * norm.sf(5) * len(ret)), 4),
-        "same_option_at_min_vol": round(bs_price(**{**p, "sigma": float(roll.min())}), 2),
-        "same_option_at_max_vol": round(bs_price(**{**p, "sigma": float(roll.max())}), 2)})
+        "spy_252d_vol_min": round(float(year.min()), 4), "spy_252d_vol_max": round(float(year.max()), 4),
+        "same_option_at_calmest_year": round(bs_price(**{**p, "sigma": float(year.min())}), 2),
+        "same_option_at_wildest_year": round(bs_price(**{**p, "sigma": float(year.max())}), 2),
+        "sell_at_20_vol_hedge_daily_profit_by_true_vol": {k: {"average": round(float(x.mean()), 2), "sd": round(float(x.std(ddof=1)), 2)} for k, x in hedged.items()}})
 
     fig, ax = chart(f"One simulation closing in on the formula price of ${exact:.2f}", "Simulated price paths (log scale)", "Option price ($)")
     ax.fill_between(n, mean - 1.96 * se, mean + 1.96 * se, color=BLUE, alpha=.15, lw=0, label="95% range")

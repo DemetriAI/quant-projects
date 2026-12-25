@@ -34,6 +34,8 @@ def tangency(mu, cov, long_only=True):
     """Best return per unit of risk, cash at 0%. Without the long-only rule it may borrow and short freely."""
     if not long_only:
         w = np.linalg.solve(cov, mu)
+        if w.sum() <= 0:
+            raise ValueError("no best mix exists: rescaling these weights would flip them into the worst one")
         return w / w.sum()
     if mu.max() <= 0:
         raise ValueError("no asset has a positive expected return")
@@ -82,27 +84,28 @@ def main():
     exact = np.array([np.sqrt((w := min_variance(mu, cov, x)) @ cov @ w) for x in r[near]])
 
     named = lambda w: {t: round(float(x), 3) for t, x in zip(TICKERS, w)}
-    # The catch, part 1: lift one return guess by 2 points and watch the "best" mix move.
-    i = TICKERS.index("JPM"); bump = mu.copy(); bump[i] += .02
-    # Part 2: how well do 16 years of data pin down each average return?
-    se = R.std(0, ddof=1) * 252 / np.sqrt(len(R))
-    # Part 3: choose the mix every year on the past 3 years, hold it for the next year, against a plain equal split.
+    # The catch, part 1: move one return guess by its own margin of error and watch the "best" mix move.
+    i = TICKERS.index("JPM"); se = R.std(0, ddof=1) * 252 / np.sqrt(len(R))
+    bumped = {k: named(tangency(mu + x * se[i] * np.eye(5)[i], cov)) for k, x in (("lower", -1), ("higher", 1))}
+    # Part 2: choose the mix every year on the past 3 years, hold it for the next year, against a plain equal split.
     look = 756
-    rules = {"optimized_long_only": tangency, "optimized_with_shorting": lambda m, c: tangency(m, c, False), "equal_split": lambda m, c: np.full(5, .2)}
+    rules = {"optimized_long_only": tangency, "optimized_with_shorting": lambda m, c: tangency(m, c, False), "lowest_risk_ignoring_returns": lambda m, c: min_variance(m, c), "equal_split": lambda m, c: np.full(5, .2)}
     runs = {k: walk_forward(R, rule, look) for k, rule in rules.items()}
     live, big = {k: x[0] for k, x in runs.items()}, runs["optimized_with_shorting"][1]
     save("frontier", {
         "tickers": TICKERS, "first_day": str(days[0]), "last_day": str(days[-1]), "yearly_return_estimate": named(mu), "plus_or_minus_one_se": named(se),
         "random_portfolios": len(W), "random_portfolios_that_beat_the_curve": int((v[near] < exact - 1e-6).sum()),
         "best_mix_long_only": named(tangency(mu, cov)), "best_mix_with_shorting": named(tangency(mu, cov, False)),
-        "best_mix_with_shorting_if_JPM_guess_is_2_points_higher": named(tangency(bump, cov, False)),
+        "best_mix_if_JPM_guess_moves_one_standard_error": bumped,
         "out_of_sample_from": str(days[look + 1]), "out_of_sample_sharpe": {k: round(float(sharpe(x)), 2) for k, x in live.items()},
-        "sharpe_assumes_cash_pays": 0, "equal_split_lead_95_range": {k: sharpe_gap_range(live["equal_split"], live[k]) for k in rules if k != "equal_split"},
+        "sharpe_assumes_cash_pays": 0, "out_of_sample_sharpe_if_cash_pays_2_percent": {k: round(float(sharpe(x - .02 / 252)), 2) for k, x in live.items()}, "equal_split_lead_95_range": {k: sharpe_gap_range(live["equal_split"], live[k]) for k in rules if k != "equal_split"},
         "out_of_sample_yearly_return": {k: round(float(x.mean() * 252), 4) for k, x in live.items()},
         "out_of_sample_yearly_vol": {k: round(float(x.std(ddof=1) * np.sqrt(252)), 4) for k, x in live.items()}, "biggest_single_weight_with_shorting": round(big, 2)})
-    fig, ax = chart("10,000 random mixes of five stocks. None beats the curve", "Risk (yearly volatility)", "Average yearly return, 2010 to 2026")
+    fig, ax = chart("The lowest-risk curve, and 10,000 random mixes sitting inside it", "Risk (yearly volatility)", "Average yearly return, 2010 to 2026")
     ax.scatter(v, r, s=4, color="#84b9f3", alpha=.5, lw=0, label="Random mix")
-    ax.plot(f["vol"], f["ret"], color=ORANGE, lw=2.5, label="Lowest risk at each return")
+    j = int(f["vol"].argmin())   # below this point more return costs no extra risk, so nobody would choose it
+    ax.plot(f["vol"][j:], f["ret"][j:], color=ORANGE, lw=2.5, label="Lowest risk at each return")
+    ax.plot(f["vol"][:j + 1], f["ret"][:j + 1], color=ORANGE, lw=1.5, ls=":")
     sd = np.sqrt(np.diag(cov)); ax.scatter(sd, mu, s=60, color=BLUE, ec="white", lw=2, zorder=5, label="Single stock")
     for t, x, y in zip(TICKERS, sd, mu):
         ax.annotate(t, (x, y), (6, 5), textcoords="offset points", color=INK)

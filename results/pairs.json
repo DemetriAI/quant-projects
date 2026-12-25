@@ -24,7 +24,7 @@
       "sharpe": -0.04,
       "sharpe_95_range": [
         -0.52,
-        0.39
+        0.38
       ],
       "worst_drop": 0.2363,
       "trades": 27
@@ -35,7 +35,7 @@
       "sharpe": 0.29,
       "sharpe_95_range": [
         -0.15,
-        0.77
+        0.76
       ],
       "worst_drop": 0.1709,
       "trades": 33
@@ -56,8 +56,8 @@
       "yearly_vol": 0.0528,
       "sharpe": 0.05,
       "sharpe_95_range": [
-        -0.35,
-        0.49
+        -0.34,
+        0.48
       ],
       "worst_drop": 0.2442,
       "trades": 37
@@ -85,7 +85,7 @@
     "yearly_vol": 0.0283,
     "sharpe": 0.38,
     "sharpe_95_range": [
-      -0.02,
+      -0.03,
       0.81
     ],
     "worst_drop": 0.073,
@@ -100,8 +100,8 @@
     "yearly_vol": 0.0086,
     "sharpe": 0.13,
     "sharpe_95_range": [
-      -0.32,
-      0.57
+      -0.33,
+      0.56
     ],
     "worst_drop": 0.0365,
     "trades": 20,
@@ -109,5 +109,22 @@
     "gap_never_closed_in_window": 0.5,
     "average_trade_when_gap_closed": 0.0198,
     "average_trade_when_it_did_not": -0.011
+  },
+  "after_costs_with_regression_swapped": {
+    "yearly_return": 0.0191,
+    "yearly_vol": 0.0363,
+    "sharpe": 0.53,
+    "sharpe_95_range": [
+      0.15,
+      0.98
+    ],
+    "worst_drop": 0.0908
+  },
+  "cost_that_erases_the_profit_basis_points": 26.7,
+  "sharpe_by_period": {
+    "2011-2014": -0.16,
+    "2015-2018": 0.53,
+    "2019-2022": 0.91,
+    "2023-2026": -0.11
   }
 }
