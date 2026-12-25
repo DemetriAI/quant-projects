@@ -8,7 +8,7 @@ Built by Demetri Panagiotou with Claude Code as the coding agent. Teaching code,
 |---|---|---|
 | [Pairs trading](pairs.py) | Five well-known pairs, 2011 to 2026: +0.9% a year after costs, Sharpe 0.31 | The 95% range for that Sharpe is -0.10 to 0.74, so it could be luck. 68% of trades hit the end of their window with the gap still open |
 | [Option pricing](options.py) | Formula: $10.45. Average of 40 simulations of 100,000 paths: $10.44. The single run in the chart ends at $10.56, a 2.3 standard error miss, and is left in | S&P 500 volatility ran from 3% to 94% a year. The model assumes one number forever |
-| [Kelly bet sizing](kelly.py) | A coin that wins 55%: bet 10%. At 20% the growth is gone | If the coin really wins 52%, that same 10% bet shrinks your bankroll. Half the Kelly bet keeps 75% of the growth |
+| [Kelly bet sizing](kelly.py) | A coin that wins 55%: bet 10%. At 20% the growth is gone | If the coin wins only 52%, that same 10% bet shrinks your bankroll. Half the Kelly bet keeps 75% of the growth |
 | [Efficient frontier](frontier.py) | 10,000 random mixes of five stocks. None beats the curve | Picked on past data and held a year at a time, it did not beat a plain equal split: Sharpe 0.84 (0.46 with shorting) against 1.02. The gap is within luck, so the honest claim is "no better", not "worse" |
 | [Market maker](market_maker.py) | Leaning quotes against inventory cut the swing in profit by half ($6.49 against $13.48) and cost 5% of the profit | If price moves $0.50 against you after each fill, a third of the profit goes |
 
